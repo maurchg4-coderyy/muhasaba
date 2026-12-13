@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حاسبة الدخل اليومي</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Tahoma, Arial, sans-serif;
+    }
+
+    body {
+      background: radial-gradient(circle at top right, #1b1035, #090b16 60%, #05070f);
+      color: #ffffff;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 22px 14px;
+    }
+
+    /* بطاقة بإضاءة LED نيون */
+    .card {
+      position: relative;
+      background: linear-gradient(160deg, rgba(24, 27, 48, 0.96), rgba(13, 15, 29, 0.98));
+      width: 100%;
+      max-width: 430px;
+      border-radius: 22px;
+      padding: 22px 18px;
+      border: 1px solid rgba(0, 245, 212, 0.45);
+      box-shadow:
+        0 0 22px rgba(0, 245, 212, 0.22),
+        0 0 45px rgba(155, 93, 229, 0.18),
+        inset 0 0 18px rgba(0, 187, 249, 0.08);
+    }
+
+    /* شريط LED علوي متحرك */
+    .led-bar {
+      height: 4px;
+      width: 100%;
+      border-radius: 99px;
+      background: linear-gradient(90deg, #ff007f, #9b5de5, #00bbf9, #00f5d4, #fee440, #ff007f);
+      background-size: 250% 100%;
+      animation: ledFlow 4s linear infinite;
+      box-shadow: 0 0 12px rgba(0, 245, 212, 0.75);
+      margin-bottom: 16px;
+    }
+
+    @keyframes ledFlow {
+      0% { background-position: 0% 50%; }
+      100% { background-position: 250% 50%; }
+    }
+
+    h1 {
+      text-align: center;
+      font-size: 23px;
+      font-weight: 800;
+      margin-bottom: 16px;
+      background: linear-gradient(90deg, #00f5d4, #00bbf9, #f15bb5);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 0 10px rgba(0, 187, 249, 0.35));
+    }
+
+    /* بانر الترحيب Welcome بإضاءة نيون */
+    .welcome-box {
+      background: linear-gradient(135deg, rgba(155, 93, 229, 0.28), rgba(0, 187, 249, 0.28));
+      border: 1px solid #00f5d4;
+      color: #ffffff;
+      padding: 12px 14px;
+      border-radius: 14px;
+      font-weight: bold;
+      text-align: center;
+      margin-bottom: 14px;
+      display: none;
+      box-shadow: 0 0 18px rgba(0, 245, 212, 0.35), inset 0 0 10px rgba(155, 93, 229, 0.25);
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(155, 93, 229, 0.45);
+      box-shadow: 0 0 12px rgba(155, 93, 229, 0.2);
+      padding: 10px 12px;
+      border-radius: 14px;
+      margin-bottom: 16px;
+      font-size: 14px;
+    }
+
+    .top-bar strong {
+      color: #00f5d4;
+      text-shadow: 0 0 8px rgba(0, 245, 212, 0.6);
+    }
+
+    /* بطاقات الملخص بألوان ليد مختلفة */
+    .summary {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin-bottom: 16px;
+      text-align: center;
+    }
+
+    .box {
+      background: rgba(255, 255, 255, 0.03);
+      padding: 11px 6px;
+      border-radius: 14px;
+    }
+
+    .box-inc {
+      border: 1px solid rgba(0, 245, 212, 0.55);
+      box-shadow: 0 0 14px rgba(0, 245, 212, 0.22);
+    }
+
+    .box-exp {
+      border: 1px solid rgba(255, 42, 109, 0.55);
+      box-shadow: 0 0 14px rgba(255, 42, 109, 0.22);
+    }
+
+    .box-net {
+      border: 1px solid rgba(0, 187, 249, 0.55);
+      box-shadow: 0 0 14px rgba(0, 187, 249, 0.22);
+    }
+
+    .box-label {
+      font-size: 12px;
+      color: #b8c1ec;
+    }
+
+    .box div:last-child {
+      font-size: 18px;
+      font-weight: 800;
+      margin-top: 5px;
+    }
+
+    .inc { color: #00f5d4; text-shadow: 0 0 10px rgba(0, 245, 212, 0.5); }
+    .exp { color: #ff2a6d; text-shadow: 0 0 10px rgba(255, 42, 109, 0.5); }
+    .net { color: #00bbf9; text-shadow: 0 0 10px rgba(0, 187, 249, 0.5); }
+
+    /* حقول الإدخال */
+    input, select {
+      width: 100%;
+      background: rgba(10, 14, 28, 0.85);
+      border: 1px solid rgba(0, 187, 249, 0.35);
+      color: #ffffff;
+      padding: 12px 14px;
+      border-radius: 13px;
+      font-size: 15px;
+      margin-bottom: 11px;
+      outline: none;
+      transition: 0.25s;
+    }
+
+    input:focus, select:focus {
+      border-color: #f15bb5;
+      box-shadow: 0 0 14px rgba(241, 91, 181, 0.45);
+    }
+
+    /* أزرار ملونة متوهجة */
+    .btn-cyan {
+      width: 100%;
+      background: linear-gradient(135deg, #00bbf9, #00f5d4);
+      color: #070b14;
+      border: none;
+      padding: 13px;
+      border-radius: 13px;
+      font-size: 16px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-bottom: 10px;
+      box-shadow: 0 0 18px rgba(0, 245, 212, 0.45);
+      transition: transform 0.15s, box-shadow 0.2s;
+    }
+
+    .btn-cyan:active {
+      transform: scale(0.98);
+    }
+
+    .btn-purple {
+      width: 100%;
+      background: linear-gradient(135deg, #7209b7, #f72585);
+      color: #ffffff;
+      border: none;
+      padding: 12px;
+      border-radius: 13px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: 0 0 16px rgba(247, 37, 133, 0.4);
+      transition: transform 0.15s;
+    }
+
+    .btn-purple:active {
+      transform: scale(0.98);
+    }
+
+    .btn-logout {
+      background: linear-gradient(135deg, #ff0055, #ff5400);
+      color: #ffffff;
+      border: none;
+      padding: 7px 13px;
+      border-radius: 10px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 12px rgba(255, 0, 85, 0.45);
+    }
+
+    .btn-clear {
+      background: linear-gradient(135deg, #ff2a6d, #b5179e);
+      color: #ffffff;
+      border: none;
+      padding: 6px 11px;
+      border-radius: 9px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(255, 42, 109, 0.35);
+    }
+
+    .msg {
+      color: #ff4d8d;
+      text-align: center;
+      font-size: 13px;
+      margin-bottom: 10px;
+      text-shadow: 0 0 8px rgba(255, 77, 141, 0.4);
+    }
+
+    .row-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 16px 0 10px;
+      color: #e0aaff;
+      font-weight: bold;
+      font-size: 15px;
+    }
+
+    .list {
+      list-style: none;
+    }
+
+    .item {
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(0, 187, 249, 0.25);
+      padding: 11px 12px;
+      border-radius: 12px;
+      margin-bottom: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 0 10px rgba(0, 187, 249, 0.12);
+    }
+
+    .del {
+      background: linear-gradient(135deg, #ff0055, #c9184a);
+      color: #ffffff;
+      border: none;
+      padding: 5px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      box-shadow: 0 0 10px rgba(255, 0, 85, 0.35);
+    }
+
+    .hide {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+
+  <div id="loginBox" class="card">
+    <div class="led-bar"></div>
+    <h1 id="modeTitle">تسجيل الدخول</h1>
+    <div id="errMsg" class="msg"></div>
+    <input type="text" id="userInp" placeholder="اسم المستخدم (اليوزر)" />
+    <input type="password" id="passInp" placeholder="الرمز السري" />
+    <button class="btn-cyan" onclick="submitAuth()">دخول وحفظ الحساب</button>
+    <button class="btn-purple" id="switchBtn" onclick="switchMode()">تسجيل يوزر جديد</button>
+  </div>
+
+  <div id="mainBox" class="card hide">
+    <div class="led-bar"></div>
+    <div id="welcomeBanner" class="welcome-box"></div>
+
+    <div class="top-bar">
+      <span>المستخدم: <strong id="activeUserName"></strong></span>
+      <button class="btn-logout" onclick="doLogout()">تسجيل خروج</button>
+    </div>
+
+    <h1>حاسبة الدخل اليومي</h1>
+
+    <div class="summary">
+      <div class="box box-inc">
+        <div class="box-label">الدخل</div>
+        <div class="inc" id="sumInc">0</div>
+      </div>
+      <div class="box box-exp">
+        <div class="box-label">المصروف</div>
+        <div class="exp" id="sumExp">0</div>
+      </div>
+      <div class="box box-net">
+        <div class="box-label">الصافي</div>
+        <div class="net" id="sumNet">0</div>
+      </div>
+    </div>
+
+    <input type="text" id="descInp" placeholder="البيان (مثال: مبيعات، أكل)" />
+    <input type="number" id="amtInp" placeholder="المبلغ" />
+    <select id="typeInp">
+      <option value="income">دخل (+)</option>
+      <option value="expense">مصروف (-)</option>
+    </select>
+    <button class="btn-cyan" onclick="addItem()">إضافة عملية</button>
+
+    <div class="row-head">
+      <span>سجل العمليات</span>
+      <button class="btn-clear" onclick="clearAll()">حذف الكل</button>
+    </div>
+    <ul id="itemsList" class="list"></ul>
+  </div>
+
+  <script>
+    localStorage.removeItem("transactions");
+    var isNewUser = false;
+    var currentUser = localStorage.getItem("current_user") || "";
+
+    function loadSavedLogin() {
+      var saved = JSON.parse(localStorage.getItem("remembered_login") || "null");
+      if (saved && !isNewUser) {
+        document.getElementById("userInp").value = saved.user || "";
+        document.getElementById("passInp").value = saved.pass || "";
+      }
+    }
+
+    function switchMode() {
+      isNewUser = !isNewUser;
+      document.getElementById("errMsg").innerText = "";
+      document.getElementById("modeTitle").innerText = isNewUser ? "تسجيل يوزر جديد" : "تسجيل الدخول";
+      document.getElementById("switchBtn").innerText = isNewUser ? "لدي حساب بالفعل" : "تسجيل يوزر جديد";
+      document.getElementById("userInp").value = "";
+      document.getElementById("passInp").value = "";
+      loadSavedLogin();
+    }
+
+    function submitAuth() {
+      var u = document.getElementById("userInp").value.trim();
+      var p = document.getElementById("passInp").value.trim();
+      var err = document.getElementById("errMsg");
+      if (!u || !p) { err.innerText = "اكتب اليوزر والرمز"; return; }
+
+      var users = JSON.parse(localStorage.getItem("users_db") || "{}");
+      if (isNewUser) {
+        if (users[u]) { err.innerText = "اليوزر موجود مسبقاً"; return; }
+        users[u] = p;
+        localStorage.setItem("users_db", JSON.stringify(users));
+      } else {
+        if (!users[u] || users[u] !== p) { err.innerText = "اليوزر أو الرمز خطأ"; return; }
+      }
+
+      localStorage.setItem("remembered_login", JSON.stringify({ user: u, pass: p }));
+      currentUser = u;
+      localStorage.setItem("current_user", u);
+      err.innerText = "";
+      openApp(true);
+    }
+
+    function openApp(showWelcome) {
+      document.getElementById("loginBox").classList.add("hide");
+      document.getElementById("mainBox").classList.remove("hide");
+      document.getElementById("activeUserName").innerText = currentUser;
+      var wb = document.getElementById("welcomeBanner");
+      if (showWelcome) {
+        wb.innerText = "✨ Welcome " + currentUser + " ✨";
+        wb.style.display = "block";
+      } else {
+        wb.style.display = "none";
+      }
+      renderList();
+    }
+
+    function doLogout() {
+      currentUser = "";
+      localStorage.removeItem("current_user");
+      document.getElementById("mainBox").classList.add("hide");
+      document.getElementById("loginBox").classList.remove("hide");
+      isNewUser = false;
+      document.getElementById("modeTitle").innerText = "تسجيل الدخول";
+      document.getElementById("switchBtn").innerText = "تسجيل يوزر جديد";
+      loadSavedLogin();
+    }
+
+    function getList() {
+      return JSON.parse(localStorage.getItem("data_" + currentUser) || "[]");
+    }
+
+    function setList(arr) {
+      localStorage.setItem("data_" + currentUser, JSON.stringify(arr));
+    }
+
+    function addItem() {
+      var d = document.getElementById("descInp").value.trim();
+      var a = parseFloat(document.getElementById("amtInp").value);
+      var t = document.getElementById("typeInp").value;
+      if (!d || isNaN(a) || a <= 0) { alert("أدخل البيان والمبلغ"); return; }
+      var arr = getList();
+      arr.unshift({ id: Date.now(), d: d, a: a, t: t });
+      setList(arr);
+      document.getElementById("descInp").value = "";
+      document.getElementById("amtInp").value = "";
+      renderList();
+    }
+
+    function delItem(id) {
+      setList(getList().filter(function(x){ return x.id !== id; }));
+      renderList();
+    }
+
+    function clearAll() {
+      if (confirm("حذف كل الحسابات السابقة؟")) {
+        setList([]);
+        renderList();
+      }
+    }
+
+    function renderList() {
+      var arr = getList();
+      var ul = document.getElementById("itemsList");
+      ul.innerHTML = "";
+      var inc = 0, exp = 0;
+      for (var i = 0; i < arr.length; i++) {
+        var it = arr[i];
+        if (it.t === "income") inc += it.a; else exp += it.a;
+        var li = document.createElement("li");
+        li.className = "item";
+        li.innerHTML = "<span>" + it.d + " (" + (it.t === "income" ? "+" : "-") + it.a + ")</span><button class='del' onclick='delItem(" + it.id + ")'>حذف</button>";
+        ul.appendChild(li);
+      }
+      document.getElementById("sumInc").innerText = inc;
+      document.getElementById("sumExp").innerText = exp;
+      document.getElementById("sumNet").innerText = inc - exp;
+    }
+
+    if (currentUser) { openApp(false); } else { loadSavedLogin(); }
+  </script>
+</body>
+</html>
